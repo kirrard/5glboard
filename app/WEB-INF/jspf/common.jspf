@@ -1,0 +1,92 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.Connection" %>
+<%@ page import="java.sql.DriverManager" %>
+<%@ page import="java.sql.PreparedStatement" %>
+<%@ page import="java.sql.ResultSet" %>
+<%@ page import="java.sql.SQLException" %>
+<%@ page import="java.sql.Timestamp" %>
+<%@ page import="java.nio.charset.StandardCharsets" %>
+<%@ page import="java.security.SecureRandom" %>
+<%@ page import="java.security.MessageDigest" %>
+<%@ page import="java.util.Base64" %>
+<%!
+    public static String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '&':
+                    sb.append("&amp;");
+                    break;
+                case '<':
+                    sb.append("&lt;");
+                    break;
+                case '>':
+                    sb.append("&gt;");
+                    break;
+                case '"':
+                    sb.append("&quot;");
+                    break;
+                case '\'':
+                    sb.append("&#39;");
+                    break;
+                default:
+                    sb.append(c);
+                    break;
+            }
+        }
+        return sb.toString();
+    }
+
+    public static Connection getConnection() throws SQLException, ClassNotFoundException {
+        String dbUrl = System.getenv("DB_URL");
+        String dbUser = System.getenv("DB_USER");
+        String dbPass = System.getenv("DB_PASSWORD");
+
+        if (dbUrl == null || dbUrl.trim().isEmpty() ||
+            dbUser == null || dbUser.trim().isEmpty() ||
+            dbPass == null || dbPass.trim().isEmpty()) {
+            throw new SQLException("Database connection error: DB_URL, DB_USER, and DB_PASSWORD environment variables are required.");
+        }
+
+        Class.forName("org.mariadb.jdbc.Driver");
+        return DriverManager.getConnection(dbUrl.trim(), dbUser.trim(), dbPass);
+    }
+
+    public static String getCsrfToken(HttpSession session) {
+        String token = (String) session.getAttribute("CSRF_TOKEN");
+        if (token == null || token.trim().isEmpty()) {
+            byte[] bytes = new byte[32];
+            new SecureRandom().nextBytes(bytes);
+            token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+            session.setAttribute("CSRF_TOKEN", token);
+        }
+        return token;
+    }
+
+    public static boolean verifyCsrfToken(HttpSession session, String token) {
+        if (token == null || token.trim().isEmpty() || session == null) {
+            return false;
+        }
+        String sessionToken = (String) session.getAttribute("CSRF_TOKEN");
+        if (sessionToken == null || sessionToken.trim().isEmpty()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+            token.getBytes(StandardCharsets.UTF_8),
+            sessionToken.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    public static void logGenericDbError(ServletContext app, String action) {
+        String msg = "[DB_ERROR] Database operation failed during: " + action;
+        if (app != null) {
+            app.log(msg);
+        } else {
+            System.err.println(msg);
+        }
+    }
+%>

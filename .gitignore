@@ -1,0 +1,12 @@
+# DB credentials and local environment
+.env
+.env.*
+*.env
+*.env.*
+*secret*.yaml
+*secret*.yml
+
+# Packages and local verification
+*.zip
+*.log
+verification/

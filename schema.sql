@@ -1,0 +1,16 @@
+-- Rocky 10 Java 게시판 데이터베이스 및 테이블 스키마
+-- 주의: DROP 구문 없이 CREATE TABLE IF NOT EXISTS 적용
+
+CREATE DATABASE IF NOT EXISTS boarddb
+    DEFAULT CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE boarddb;
+
+CREATE TABLE IF NOT EXISTS board (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    writer VARCHAR(50) NOT NULL,
+    content TEXT NOT NULL,
+    reg_date DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
