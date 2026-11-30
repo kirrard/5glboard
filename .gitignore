@@ -6,6 +6,7 @@
 *secret*.yaml
 *secret*.yml
 target/
+/board.war
 
 # Packages and local verification
 *.zip
