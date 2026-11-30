@@ -1,6 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/jspf/common.jspf" %>
 <%
+    // Deliberately vulnerable training mode; enable only with a disposable, isolated database.
+    boolean securityLab = "true".equals(System.getenv("BOARD_SECURITY_LAB"));
     String idParam = request.getParameter("id");
     int id = -1;
     boolean validId = false;
@@ -14,6 +16,10 @@
         } catch (NumberFormatException ignored) {
             validId = false;
         }
+    }
+
+    if (securityLab) {
+        validId = idParam != null && !idParam.trim().isEmpty();
     }
 
     if (!validId) {
@@ -69,11 +75,14 @@
         return;
     }
 
-    String sql = "SELECT id, title, writer, content, reg_date FROM board WHERE id = ?";
+    String sql = "SELECT id, title, writer, content, reg_date FROM board WHERE id = "
+        + (securityLab ? idParam : "?");
     try (Connection conn = getConnection();
          PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-        pstmt.setInt(1, id);
+        if (!securityLab) {
+            pstmt.setInt(1, id);
+        }
         try (ResultSet rs = pstmt.executeQuery()) {
             if (!rs.next()) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -128,6 +137,7 @@
                 return;
             }
 
+            id = rs.getInt("id");
             String title = rs.getString("title");
             String writer = rs.getString("writer");
             String content = rs.getString("content");
@@ -212,7 +222,10 @@
             <span><strong>작성일:</strong> <%= regDate != null ? regDate.toString() : "" %></span>
             <span><strong>글번호:</strong> <%= id %></span>
         </div>
-        <div class="content-box"><%= escapeHtml(content) %></div>
+        <% if (securityLab) { %>
+        <p class="text-danger" role="alert">취약점 실습 모드: SQL Injection / Stored XSS — 실습 데이터만 사용하세요.</p>
+        <% } %>
+        <div class="content-box"><%= securityLab ? content : escapeHtml(content) %></div>
         <div class="btn-group">
             <a href="index.jsp" class="btn">목록</a>
         </div>
@@ -274,3 +287,4 @@
 <%
     }
 %>
+

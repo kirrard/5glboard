@@ -1,0 +1,17 @@
+write.jsp: 200; JSP compiled and CSRF form rendered
+index.jsp: 503
+view.jsp: 400
+view.jsp?id=abc: 400
+view.jsp?id=-1: 400
+view.jsp?id=2147483648: 400
+view.jsp?id=1: 503
+write_process.jsp: 405
+WEB-INF/jspf/common.jspf: 404
+missing CSRF: 403
+blank title: 400
+title length: 400
+writer length: 400
+TEXT byte limit: 400
+valid input reaches DB guard: 503
+Static check: list SQL/output excludes content; title links to view.jsp
+No live MariaDB: successful INSERT/SELECT, 404 for missing rows and DB persistence not tested.
