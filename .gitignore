@@ -5,6 +5,7 @@
 *.env.*
 *secret*.yaml
 *secret*.yml
+target/
 
 # Packages and local verification
 *.zip
